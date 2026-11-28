@@ -7,6 +7,7 @@ const items=[
 ['Games','Play free browser games','/games/','games play snake memory 2048 dinosaur'],
 ['Reaction Time','Test your reflexes','/games/reaction-time/','reaction reflex speed'],
 ['Tools','Browse free utilities','/tools/','tools calculator percentage password'],
+['AI Image Upscaler','Enlarge photos with Real-ESRGAN AI super-resolution','/tools/image-upscaler/','image upscaler enhance super resolution realesrgan'],
 ['Unit Converter','Convert everyday units','/tools/unit-converter/','unit convert length weight temperature'],
 ['Age Calculator','Calculate your age','/tools/age-calculator/','age birthday days'],
 ['SEO Tools','Free SEO utilities','/seo-tools/','seo keywords meta robots sitemap'],
