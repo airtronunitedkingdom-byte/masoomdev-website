@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const ACH='md2-achievements-v1',QUEST='md2-daily-progress-v1';
 function read(k){try{const v=JSON.parse(localStorage.getItem(k)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
-function init(){const hero=document.querySelector('.hero .shell');if(!hero||document.getElementById('md2-share'))return;
+function init(){const mount=document.getElementById('md2-home-extras');if(!mount||document.getElementById('md2-share'))return;
 const style=document.createElement('style');style.textContent=`
 #md2-share{margin:24px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--md-border,#ded9ef);border-radius:22px;background:var(--md-surface,#fff);color:var(--md-text,#27213b)}
 #md2-share h2{margin:0 0 6px;font-size:clamp(21px,3vw,28px)}#md2-share p{color:var(--md-muted,#655b78);margin:0 0 16px}
