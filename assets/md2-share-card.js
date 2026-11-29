@@ -19,7 +19,7 @@ const style=document.createElement('style');style.textContent=`
 `;document.head.appendChild(style);
 const root=document.createElement('section');root.id='md2-share';root.setAttribute('aria-label','Share your progress');
 root.innerHTML='<h2>🎨 Share your progress</h2><p>Turn your streak and achievements into a shareable image. Your data stays on this device.</p><div class="md2-share-preview" aria-label="Challenge card preview"><div class="md2-share-brand">✦ MASOOMDEV</div><h3>My Everyday Adventure</h3><div class="md2-share-stats"><div class="md2-share-stat"><strong id="md2-share-streak">0</strong><span>🔥 Day streak</span></div><div class="md2-share-stat"><strong id="md2-share-badges">0/5</strong><span>🏅 Achievements</span></div></div><div class="md2-share-footer">Small things. Big smiles. • masoomdev-website.vercel.app</div></div><div class="md2-share-actions"><button type="button" id="md2-share-download">⬇ Save PNG</button><button type="button" id="md2-share-native">↗ Share card</button></div><p id="md2-share-status" role="status" aria-live="polite"></p>';
-hero.appendChild(root);
+mount.appendChild(root);
 const status=root.querySelector('#md2-share-status');
 function stats(){const a=read(ACH),q=read(QUEST);const count=['hello','explorer','quest','streak3','secret'].filter(x=>a.unlocked&&a.unlocked[x]).length;const streak=Math.max(0,Math.min(9999,Number(q.streak)||0));return {count,streak}}
 function refresh(){const s=stats();root.querySelector('#md2-share-streak').textContent=s.streak;root.querySelector('#md2-share-badges').textContent=s.count+'/5'}refresh();
