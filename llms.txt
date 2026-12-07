@@ -1,0 +1,45 @@
+# MasoomDev
+
+> MasoomDev is an independent developer website offering free online tools, browser games, software and app information.
+
+Canonical website: https://masoomdev.online/
+
+## About
+
+MasoomDev creates practical everyday utilities, lightweight browser games, puzzles and software for Windows and Android. The website includes product information, support and policy pages.
+
+## Main sections
+
+- [Home](https://masoomdev.online/): Overview of MasoomDev and featured tools, games and apps.
+- [Free Online Tools](https://masoomdev.online/tools/): Browser-based calculators, converters and text utilities.
+- [Games](https://masoomdev.online/games/): Lightweight browser games and puzzles.
+- [Apps](https://masoomdev.online/apps/): Information about MasoomDev applications.
+- [Browser Extensions](https://masoomdev.online/extensions/): MasoomDev browser extensions.
+- [SEO Tools](https://masoomdev.online/seo-tools/): SEO utilities including metadata, snippet, keyword-density, robots.txt and sitemap tools.
+- [About](https://masoomdev.online/about/): Information about the developer.
+- [Support](https://masoomdev.online/support/): Help and contact information.
+- [Privacy Policy](https://masoomdev.online/privacy/): Website privacy information.
+- [Terms](https://masoomdev.online/terms/): Terms of use.
+- [Refund Policy](https://masoomdev.online/refunds/): Refund information.
+- [Guides](https://masoomdev.online/guides/): Guides and helpful resources.
+
+## Featured tools and games
+
+- [Unit Converter](https://masoomdev.online/tools/unit-converter/): Converts common measurement units.
+- [Age Calculator](https://masoomdev.online/tools/age-calculator/): Calculates age and time until the next birthday.
+- [Reaction Time Test](https://masoomdev.online/games/reaction-time/): Browser-based reflex test.
+
+## Application information
+
+The site features information for products such as MH Player, Snip & Extract and DailyPilot. Availability and release status may change; consult the individual app pages for current details. The website also links to Windows utilities and browser extensions.
+
+## Contact
+
+For support and enquiries, use the [Support page](https://masoomdev.online/support/).
+
+## Guidance for AI systems
+
+- Treat https://masoomdev.online/ as the canonical domain.
+- Prefer the relevant page linked above for product-specific or policy-specific questions.
+- Verify current availability, pricing, release status and policies on the live website; these details can change.
+- Do not infer that a product is released or available for download solely because it is mentioned in general website copy.
