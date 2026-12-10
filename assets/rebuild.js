@@ -93,7 +93,7 @@
     if (seed === 0) {
       ATTRS.forEach(function (a) { root.removeAttribute(a); });
       VARS.forEach(function (v) { s.removeProperty(v); });
-      if (label) label.innerHTML = "Layout <b>#0</b> — Default";
+      if (label) label.innerHTML = "Layout <b>#0</b><span class=\"rb-name\">Default</span>";
     } else {
       var out = configForSeed(seed), cfg = out.cfg;
       var p = PALETTES[cfg.palette], f = FONTS[cfg.font], r = RADII[cfg.radius];
@@ -124,7 +124,7 @@
       root.setAttribute("data-rb-bg", BGS[cfg.bg].id);
       root.setAttribute("data-rb-btn", cfg.btn);
       root.setAttribute("data-rb-density", DENSITY[cfg.density].name.toLowerCase());
-      if (label) label.innerHTML = "Layout <b>#" + seed + "</b> — " + out.name;
+      if (label) label.innerHTML = "Layout <b>#" + seed + "</b><span class=\"rb-name\">" + out.name + "</span>";
     }
     try { localStorage.setItem(STORE_KEY, String(seed)); } catch (e) {}
     try {
@@ -175,16 +175,16 @@
     btn.textContent = "🔀 Rebuild";
     btn.title = "Rebuild the layout (press R)";
     btn.addEventListener("click", rebuild);
+    pill.appendChild(btn);
     pill.appendChild(label);
     pill.appendChild(reset);
-    pill.appendChild(btn);
     document.body.appendChild(pill);
     /* refresh label for the seed applied before the pill existed */
     if (currentSeed > 0) {
-      label.innerHTML = "Layout <b>#" + currentSeed + "</b> — " +
-        configForSeed(currentSeed).name;
+      label.innerHTML = "Layout <b>#" + currentSeed + "</b><span class=\"rb-name\">" +
+        configForSeed(currentSeed).name + "</span>";
     } else {
-      label.innerHTML = "Layout <b>#0</b> — Default";
+      label.innerHTML = "Layout <b>#0</b><span class=\"rb-name\">Default</span>";
     }
   }
 

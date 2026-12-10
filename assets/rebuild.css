@@ -3,15 +3,20 @@
    sets after a visitor clicks Rebuild (or arrives with ?layout=N / a saved
    layout). With no data-rb attribute the page renders exactly as served;
    only the floating control pill is added. */
-.rb-pill{position:fixed;right:16px;bottom:106px;z-index:9500;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);background:#14161f;color:#f4f6ff;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 18px 44px rgba(0,0,0,.38);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-.rb-pill .rb-label{font-size:.86rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw}
-.rb-pill .rb-label b{color:#8ab4ff}
-.rb-rebuild{background:linear-gradient(90deg,#4f46e5,#06b6d4);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:800;font-size:.98rem;white-space:nowrap;cursor:pointer;font-family:inherit;transition:transform .15s ease,filter .15s ease}
+/* Compact vertical stack in the bottom-right corner, above the chatbot
+   buddy (46px launcher at bottom:14px) so the two never overlap. */
+.rb-pill{position:fixed;right:14px;bottom:72px;z-index:9500;width:118px;display:flex;flex-direction:column;align-items:stretch;gap:6px;background:rgba(20,22,31,.94);color:#f4f6ff;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:8px;box-shadow:0 14px 36px rgba(0,0,0,.36);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;transition:opacity .25s ease,transform .25s ease}
+.rb-rebuild{background:linear-gradient(90deg,#4f46e5,#06b6d4);color:#fff;border:0;border-radius:12px;padding:9px 6px;min-height:40px;font-weight:800;font-size:.9rem;white-space:nowrap;cursor:pointer;font-family:inherit;transition:transform .15s ease,filter .15s ease}
 .rb-rebuild:hover{filter:brightness(1.12)}
 .rb-rebuild:active{transform:scale(.96)}
-.rb-reset{background:transparent;color:#c6cbe0;border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:10px 14px;font-weight:700;font-size:.86rem;white-space:nowrap;cursor:pointer;font-family:inherit}
+.rb-pill .rb-label{font-size:.78rem;font-weight:600;text-align:center;line-height:1.35}
+.rb-pill .rb-label b{color:#8ab4ff}
+.rb-pill .rb-label .rb-name{display:block;font-size:.72rem;font-weight:500;color:#aeb6d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-reset{background:transparent;color:#c6cbe0;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:6px;min-height:36px;font-weight:700;font-size:.76rem;white-space:nowrap;cursor:pointer;font-family:inherit}
 .rb-reset:hover{color:#fff;border-color:rgba(255,255,255,.6)}
-@media(max-width:760px){.rb-pill{left:12px;right:12px;bottom:106px;justify-content:space-between;padding-left:14px}.rb-pill .rb-label{max-width:34vw}}
+/* Keep the chat panel clear: the stack steps aside while chat is open. */
+body:has(#md2-buddy-panel:not([hidden])) .rb-pill{opacity:0;pointer-events:none;transform:translateY(6px)}
+@media(max-width:760px){.rb-pill{right:14px;bottom:68px;width:108px}}
 
 /* ---------- palette plumbing ---------- */
 html[data-rb]{--md-bg:var(--rb-bg)!important;--md-surface:var(--rb-surface)!important;--md-text:var(--rb-text)!important;--md-muted:var(--rb-muted)!important;--md-border:var(--rb-border)!important;--md-accent:var(--rb-accent)!important;--md-soft:var(--rb-surface2)!important}
