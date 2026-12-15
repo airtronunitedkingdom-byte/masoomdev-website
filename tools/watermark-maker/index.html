@@ -13,6 +13,7 @@
 #canvas.dragging{cursor:grabbing}
 .wm-controls{display:grid;gap:12px}.wm-controls .field{display:grid;gap:6px}.wm-text-settings{border:1px solid #8885;border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}.wm-text-settings legend{font-weight:700;padding:0 6px}
 .wm-controls input[type=range]{width:100%}
+.wm-layer-panel{display:grid;gap:10px}.wm-layer-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.wm-layer-list{display:grid;gap:6px;max-height:220px;overflow:auto}.wm-layer-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;border:1px solid #8886;border-radius:8px;background:transparent;color:inherit;cursor:pointer}.wm-layer-item[aria-pressed="true"]{border-color:#168be1;background:#168be11a}.wm-layer-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.wm-layer-item small{opacity:.65}.wm-layer-empty{padding:12px;border:1px dashed #8888;border-radius:8px;opacity:.75;font-size:.9rem}
 .wm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wm-row input[type=url]{flex:1;min-width:180px}
 .wm-muted{font-size:.9rem;opacity:.78}.wm-status{min-height:1.4em}
@@ -37,21 +38,20 @@
 <label class="field">Upload image from PC<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
 <div class="field"><label for="imageUrl">Upload image via URL</label><div class="wm-row"><input id="imageUrl" type="url" placeholder="https://example.com/image.jpg"><button id="loadUrl" type="button" class="wm-button">Load URL</button></div><span class="wm-muted">Remote image hosts must allow cross-origin access (CORS).</span></div>
 <hr>
-<label class="field">Watermark text<input id="text" type="text" maxlength="120" value="© MasoomDev" placeholder="Enter watermark text"></label>
-<label class="field">Additional text (optional)<input id="extraText" type="text" maxlength="120" value="" placeholder="Add another text to your image"></label>
-<p class="wm-muted">The additional text appears separately near the center. Drag near either text on the preview to move it.</p>
-<fieldset class="wm-text-settings"><legend>Watermark styling</legend>
-<label class="field">Font style<select id="font"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System</option></select></label>
-<label class="field">Font weight<select id="weight"><option value="bold">Bold</option><option value="normal">Regular</option><option value="italic">Italic</option><option value="bold italic">Bold italic</option></select></label>
-<label class="field">Font size <output id="sizeOut">5%</output><input id="size" type="range" min="2" max="14" value="5"></label>
-<label class="field">Transparency <output id="opacityOut">70%</output><input id="opacity" type="range" min="5" max="100" value="70"></label>
-<label class="field">Text color<input id="color" type="color" value="#ffffff"></label></fieldset>
-<fieldset class="wm-text-settings"><legend>Additional text styling</legend>
-<label class="field">Font style<select id="extraFont"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System</option></select></label>
-<label class="field">Font weight<select id="extraWeight"><option value="bold">Bold</option><option value="normal" selected>Regular</option><option value="italic">Italic</option><option value="bold italic">Bold italic</option></select></label>
-<label class="field">Font size <output id="extraSizeOut">5%</output><input id="extraSize" type="range" min="2" max="14" value="5"></label>
-<label class="field">Transparency <output id="extraOpacityOut">100%</output><input id="extraOpacity" type="range" min="5" max="100" value="100"></label>
-<label class="field">Text color<input id="extraColor" type="color" value="#ffffff"></label></fieldset>
+<section class="wm-layer-panel">
+<div class="wm-layer-heading"><strong>Text layers</strong><button id="addLayer" type="button">+ Add text</button></div>
+<p class="wm-muted">Add as many text layers as you need. Select a layer to edit it, or drag its text directly on the photo.</p>
+<div id="layerList" class="wm-layer-list" aria-label="Text layers"></div>
+<div class="wm-row"><button id="duplicateLayer" type="button">Duplicate</button><button id="deleteLayer" type="button">Delete</button><button id="layerUp" type="button" title="Move layer forward">Bring forward ↑</button><button id="layerDown" type="button" title="Move layer backward">Send backward ↓</button></div>
+</section>
+<fieldset class="wm-text-settings"><legend>Selected layer settings</legend>
+<label class="field">Text content<input id="layerText" type="text" maxlength="240" placeholder="Type your text"></label>
+<label class="field">Font style<select id="layerFont"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System</option></select></label>
+<label class="field">Font weight<select id="layerWeight"><option value="bold">Bold</option><option value="normal">Regular</option><option value="italic">Italic</option><option value="bold italic">Bold italic</option></select></label>
+<label class="field">Font size <output id="layerSizeOut">5%</output><input id="layerSize" type="range" min="1" max="30" value="5"></label>
+<label class="field">Transparency <output id="layerOpacityOut">100%</output><input id="layerOpacity" type="range" min="5" max="100" value="100"></label>
+<label class="field">Text color<input id="layerColor" type="color" value="#ffffff"></label>
+</fieldset>
 <label class="field">Export format<select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
 <div class="wm-row"><button id="reset" type="button" class="wm-button" disabled>Reset position</button><button id="save" type="button" disabled>Download watermarked image</button></div>
 <p class="wm-status" id="status" role="status" aria-live="polite">Select an image to begin.</p>
@@ -65,23 +65,37 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
-let img=null,blob=null,pos={x:.78,y:.9},extraPos={x:.5,y:.5},dragging=false,dragTarget='watermark',pointerId=null;
+let img=null,blob=null,layers=[],selectedId=null,dragging=false,pointerId=null;
+let nextLayerId=1;
 const status=$('status');
+const defaults=()=>({id:nextLayerId++,text:'New text',font:'Arial, sans-serif',weight:'bold',size:5,opacity:100,color:'#ffffff',x:.5,y:.5});
 function say(s){status.textContent=s}
-function loadSource(source){img=source;canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;if(canvas.width*canvas.height>40000000){img=null;throw Error('Maximum image size is 40 megapixels.')}canvas.hidden=false;$('empty').hidden=true;$('save').disabled=false;$('reset').disabled=false;render();say('Image loaded: '+canvas.width+' × '+canvas.height+'. Live preview is ready.')}
-function drawText(text,prefix,position){if(!text)return;const size=Math.max(10,Math.round(canvas.width*Number($(prefix+'size').value)/100));ctx.save();ctx.font=$(prefix+'weight').value+' '+size+'px '+$(prefix+'font').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Number($(prefix+'opacity').value)/100;ctx.fillStyle=$(prefix+'color').value;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,size/9);ctx.fillText(text,position.x*canvas.width,position.y*canvas.height,Math.max(20,canvas.width-24));ctx.restore();$(prefix+'sizeOut').textContent=$(prefix+'size').value+'%';$(prefix+'opacityOut').textContent=$(prefix+'opacity').value+'%'}
-function render(){if(!img)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.drawImage(img,0,0,w,h);drawText($('text').value,'',pos);drawText($('extraText').value,'extra',extraPos);}
+function selected(){return layers.find(layer=>layer.id===selectedId)||null}
+function updateButtons(){const has=!!selected();['duplicateLayer','deleteLayer','layerUp','layerDown'].forEach(id=>$(id).disabled=!has);$('layerUp').disabled=!has||layers.indexOf(selected())===layers.length-1;$('layerDown').disabled=!has||layers.indexOf(selected())===0}
+function syncControls(){const l=selected(),ids=['layerText','layerFont','layerWeight','layerSize','layerOpacity','layerColor'];ids.forEach(id=>$(id).disabled=!l);if(l){$('layerText').value=l.text;$('layerFont').value=l.font;$('layerWeight').value=l.weight;$('layerSize').value=l.size;$('layerOpacity').value=l.opacity;$('layerColor').value=l.color;$('layerSizeOut').textContent=l.size+'%';$('layerOpacityOut').textContent=l.opacity+'%'}render();renderLayerList();updateButtons()}
+function renderLayerList(){const list=$('layerList');list.replaceChildren();if(!layers.length){const empty=document.createElement('div');empty.className='wm-layer-empty';empty.textContent='No text layers yet. Click “Add text” to create one.';list.append(empty);return}layers.forEach((layer,index)=>{const b=document.createElement('button');b.type='button';b.className='wm-layer-item';b.setAttribute('aria-pressed',String(layer.id===selectedId));const name=document.createElement('span');name.textContent=layer.text.trim()||'Untitled text';const order=document.createElement('small');order.textContent='Layer '+(index+1);b.append(name,order);b.addEventListener('click',()=>{selectedId=layer.id;syncControls()});list.append(b)})}
+function render(){if(!img)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.drawImage(img,0,0,w,h);layers.forEach(layer=>{if(!layer.text)return;const size=Math.max(8,Math.round(w*Number(layer.size)/100));ctx.save();ctx.font=layer.weight+' '+size+'px '+layer.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Number(layer.opacity)/100;ctx.fillStyle=layer.color;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,size/9);ctx.fillText(layer.text,layer.x*w,layer.y*h,Math.max(20,w-24));ctx.restore()});const l=selected();if(l){$('layerSizeOut').textContent=l.size+'%';$('layerOpacityOut').textContent=l.opacity+'%'}}
+function loadSource(source){img=source;canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;if(canvas.width*canvas.height>40000000){img=null;throw Error('Maximum image size is 40 megapixels.')}canvas.hidden=false;$('empty').hidden=true;$('save').disabled=false;$('reset').disabled=false;render();say('Image loaded: '+canvas.width+' × '+canvas.height+'. Add and position your text layers.')}
 function loadFile(file){if(!file)return;const allowed=['image/jpeg','image/png','image/webp','image/gif'];if(!allowed.includes(file.type)){say('Please choose a JPG, PNG, WebP or GIF image.');return}const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{try{loadSource(source)}catch(e){say(e.message)}};source.onerror=()=>say('Could not read this image.');source.src=reader.result};reader.onerror=()=>say('Could not read the selected file.');reader.readAsDataURL(file)}
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
-$('loadUrl').addEventListener('click',()=>{const url=$('imageUrl').value.trim();if(!url){say('Enter an image URL first.');return}try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error();}catch(e){say('Enter a valid http or https image URL.');return}const source=new Image();source.crossOrigin='anonymous';source.onload=()=>{try{loadSource(source);say('Image loaded from URL. If export is blocked, the image host may not permit CORS.')}catch(e){say(e.message)}};source.onerror=()=>say('Could not load this URL. Check the link and make sure its host allows CORS.');source.src=url});
-['text','extraText','font','weight','size','opacity','color','extraFont','extraWeight','extraSize','extraOpacity','extraColor','format'].forEach(id=>$(id).addEventListener('input',()=>{render();blob=null}));
-$('reset').addEventListener('click',()=>{pos={x:.78,y:.9};extraPos={x:.5,y:.5};render();say('Text positions reset.')});
+$('loadUrl').addEventListener('click',()=>{const url=$('imageUrl').value.trim();if(!url){say('Enter an image URL first.');return}try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error()}catch(e){say('Enter a valid http or https image URL.');return}const source=new Image();source.crossOrigin='anonymous';source.onload=()=>{try{loadSource(source);say('Image loaded from URL. If export is blocked, the image host may not permit CORS.')}catch(e){say(e.message)}};source.onerror=()=>say('Could not load this URL. Check the link and make sure its host allows CORS.');source.src=url});
+function addLayer(text='New text'){const l=defaults();l.text=text;layers.push(l);selectedId=l.id;syncControls();say('Text layer added. Edit its settings or drag it on the image.')}
+$('addLayer').addEventListener('click',()=>addLayer());
+$('duplicateLayer').addEventListener('click',()=>{const l=selected();if(!l)return;const copy={...l,id:nextLayerId++,x:Math.min(.95,l.x+.035),y:Math.min(.95,l.y+.035)};layers.splice(layers.indexOf(l)+1,0,copy);selectedId=copy.id;syncControls();say('Layer duplicated.')});
+$('deleteLayer').addEventListener('click',()=>{const i=layers.findIndex(l=>l.id===selectedId);if(i<0)return;layers.splice(i,1);selectedId=layers[Math.min(i,layers.length-1)]?.id??null;syncControls();say('Layer deleted.')});
+function moveLayer(delta){const i=layers.findIndex(l=>l.id===selectedId),j=i+delta;if(i<0||j<0||j>=layers.length)return;[layers[i],layers[j]]=[layers[j],layers[i]];syncControls()}
+$('layerUp').addEventListener('click',()=>moveLayer(1));$('layerDown').addEventListener('click',()=>moveLayer(-1));
+const controls={layerText:['text',v=>v],layerFont:['font',v=>v],layerWeight:['weight',v=>v],layerSize:['size',Number],layerOpacity:['opacity',Number],layerColor:['color',v=>v]};
+Object.entries(controls).forEach(([id,[key,parse]])=>$(id).addEventListener('input',e=>{const l=selected();if(!l)return;l[key]=parse(e.target.value);if(key==='text')renderLayerList();render();blob=null}));
+$('format').addEventListener('change',()=>render());
+$('reset').addEventListener('click',()=>{layers.forEach((l,i)=>{l.x=.5;l.y=Math.min(.9,.35+i*.12)});render();say('All text layer positions reset.')});
 function point(e){const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}
-canvas.addEventListener('pointerdown',e=>{if(!img)return;const p=point(e),extra=$('extraText').value;const nearExtra=extra&&Math.hypot((p.x-extraPos.x)*canvas.width,(p.y-extraPos.y)*canvas.height)<Math.max(48,canvas.width*.12);dragTarget=nearExtra?'extra':'watermark';if(dragTarget==='extra')extraPos=p;else pos=p;dragging=true;pointerId=e.pointerId;canvas.classList.add('dragging');canvas.setPointerCapture(pointerId);render();e.preventDefault()});
-canvas.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointerId)return;const p=point(e);if(dragTarget==='extra')extraPos=p;else pos=p;render()});
-function stop(e){if(!dragging)return;dragging=false;canvas.classList.remove('dragging');if(pointerId!==null&&canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);pointerId=null}
+function hitLayer(p){for(let i=layers.length-1;i>=0;i--){const l=layers[i];if(!l.text)continue;const size=Math.max(8,Math.round(canvas.width*Number(l.size)/100));ctx.save();ctx.font=l.weight+' '+size+'px '+l.font;const width=Math.min(canvas.width-24,ctx.measureText(l.text).width),height=size*1.5;ctx.restore();const dx=Math.abs((p.x-l.x)*canvas.width),dy=Math.abs((p.y-l.y)*canvas.height);if(dx<=width/2+12&&dy<=height/2+12)return l}return null}
+canvas.addEventListener('pointerdown',e=>{if(!img||!layers.length)return;const p=point(e),l=hitLayer(p);if(!l)return;selectedId=l.id;l.x=p.x;l.y=p.y;dragging=true;pointerId=e.pointerId;canvas.classList.add('dragging');canvas.setPointerCapture(pointerId);syncControls();e.preventDefault()});
+canvas.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointerId)return;const l=selected();if(!l)return;const p=point(e);l.x=p.x;l.y=p.y;render()});
+function stop(){if(!dragging)return;dragging=false;canvas.classList.remove('dragging');if(pointerId!==null&&canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);pointerId=null}
 canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
-$('save').addEventListener('click',async()=>{if(!img)return;try{render();blob=await MDTools.canvasBlob(canvas,$('format').value,.94);const ext=$('format').value==='image/jpeg'?'jpg':$('format').value.split('/')[1];const original=$('file').files[0]?.name||'image';MDTools.download(blob,original.replace(/\.[^.]+$/,'')+'-watermarked.'+ext);say('Watermarked image downloaded.')}catch(e){say('Export failed. For URL images, use a CORS-enabled image link or upload the file from your PC.')}});
-})();
-</script>
+$('save').addEventListener('click',async()=>{if(!img)return;try{render();blob=await MDTools.canvasBlob(canvas,$('format').value,.94);const ext=$('format').value==='image/jpeg'?'jpg':$('format').value.split('/')[1];const original=$('file').files[0]?.name||'image';MDTools.download(blob,original.replace(/\.[^.]+$/,'')+'-edited.'+ext);say('Edited image downloaded with all text layers.')}catch(e){say('Export failed. For URL images, use a CORS-enabled image link or upload the file from your PC.')}});
+addLayer('© MasoomDev');
+})();</script>
 </body></html>
