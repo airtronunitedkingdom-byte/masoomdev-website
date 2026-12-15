@@ -17,7 +17,7 @@
 .wm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wm-row input[type=url]{flex:1;min-width:180px}
 .wm-muted{font-size:.9rem;opacity:.78}.wm-status{min-height:1.4em}
-.wm-button{cursor:pointer}.wm-preview-empty{padding:38px 12px;text-align:center;opacity:.7}
+.wm-button{cursor:pointer}.wm-preview-empty{padding:38px 12px;text-align:center;opacity:.7}\n#previewWrap{position:relative;transition:outline-color .15s,background-color .15s}\n#previewWrap.drop-active{outline:3px dashed #168be1;outline-offset:-7px;background-color:#168be11a}\n#previewWrap.drop-active::after{content:'Drop image to open';position:absolute;inset:12px;display:grid;place-items:center;background:#14213dcc;color:#fff;font-size:clamp(1.2rem,3vw,2rem);font-weight:700;border-radius:10px;pointer-events:none}
 @media(max-width:760px){.wm-grid{grid-template-columns:1fr}.wm-preview{min-height:220px}}
 </style>
 </head>
@@ -65,7 +65,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d');
-let img=null,blob=null,layers=[],selectedId=null,dragging=false,pointerId=null;
+let img=null,blob=null,layers=[],selectedId=null,dragging=false,pointerId=null,sourceFileName='image';
 let nextLayerId=1;
 const status=$('status');
 const defaults=()=>({id:nextLayerId++,text:'New text',font:'Arial, sans-serif',weight:'bold',size:5,opacity:100,color:'#ffffff',x:.5,y:.5});
@@ -76,8 +76,14 @@ function syncControls(){const l=selected(),ids=['layerText','layerFont','layerWe
 function renderLayerList(){const list=$('layerList');list.replaceChildren();if(!layers.length){const empty=document.createElement('div');empty.className='wm-layer-empty';empty.textContent='No text layers yet. Click “Add text” to create one.';list.append(empty);return}layers.forEach((layer,index)=>{const b=document.createElement('button');b.type='button';b.className='wm-layer-item';b.setAttribute('aria-pressed',String(layer.id===selectedId));const name=document.createElement('span');name.textContent=layer.text.trim()||'Untitled text';const order=document.createElement('small');order.textContent='Layer '+(index+1);b.append(name,order);b.addEventListener('click',()=>{selectedId=layer.id;syncControls()});list.append(b)})}
 function render(){if(!img)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.drawImage(img,0,0,w,h);layers.forEach(layer=>{if(!layer.text)return;const size=Math.max(8,Math.round(w*Number(layer.size)/100));ctx.save();ctx.font=layer.weight+' '+size+'px '+layer.font;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Number(layer.opacity)/100;ctx.fillStyle=layer.color;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,size/9);ctx.fillText(layer.text,layer.x*w,layer.y*h,Math.max(20,w-24));ctx.restore()});const l=selected();if(l){$('layerSizeOut').textContent=l.size+'%';$('layerOpacityOut').textContent=l.opacity+'%'}}
 function loadSource(source){img=source;canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;if(canvas.width*canvas.height>40000000){img=null;throw Error('Maximum image size is 40 megapixels.')}canvas.hidden=false;$('empty').hidden=true;$('save').disabled=false;$('reset').disabled=false;render();say('Image loaded: '+canvas.width+' × '+canvas.height+'. Add and position your text layers.')}
-function loadFile(file){if(!file)return;const allowed=['image/jpeg','image/png','image/webp','image/gif'];if(!allowed.includes(file.type)){say('Please choose a JPG, PNG, WebP or GIF image.');return}const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{try{loadSource(source)}catch(e){say(e.message)}};source.onerror=()=>say('Could not read this image.');source.src=reader.result};reader.onerror=()=>say('Could not read the selected file.');reader.readAsDataURL(file)}
+function loadFile(file){if(!file)return;const allowed=['image/jpeg','image/png','image/webp','image/gif'];if(!allowed.includes(file.type)){say('Please choose a JPG, PNG, WebP or GIF image.');return}sourceFileName=file.name||'image';const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{try{loadSource(source)}catch(e){say(e.message)}};source.onerror=()=>say('Could not read this image.');source.src=reader.result};reader.onerror=()=>say('Could not read the selected file.');reader.readAsDataURL(file)}
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
+// Accept image files dropped anywhere on the page, including directly over the preview.
+function hasDroppedFiles(e){return Array.from(e.dataTransfer?.types||[]).includes('Files')}
+document.addEventListener('dragenter',e=>{if(!hasDroppedFiles(e))return;e.preventDefault();$('previewWrap').classList.add('drop-active')});
+document.addEventListener('dragover',e=>{if(!hasDroppedFiles(e))return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';$('previewWrap').classList.add('drop-active')});
+document.addEventListener('dragleave',e=>{if(e.clientX<=0||e.clientY<=0||e.clientX>=window.innerWidth||e.clientY>=window.innerHeight)$('previewWrap').classList.remove('drop-active')});
+document.addEventListener('drop',e=>{if(!hasDroppedFiles(e))return;e.preventDefault();$('previewWrap').classList.remove('drop-active');const file=Array.from(e.dataTransfer.files||[]).find(f=>/^image\\/(png|jpeg|webp|gif)$/.test(f.type));if(file){loadFile(file);say('Image dropped and loading…')}else say('Drop a JPG, PNG, WebP or GIF image file.')});
 $('loadUrl').addEventListener('click',()=>{const url=$('imageUrl').value.trim();if(!url){say('Enter an image URL first.');return}try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error()}catch(e){say('Enter a valid http or https image URL.');return}const source=new Image();source.crossOrigin='anonymous';source.onload=()=>{try{loadSource(source);say('Image loaded from URL. If export is blocked, the image host may not permit CORS.')}catch(e){say(e.message)}};source.onerror=()=>say('Could not load this URL. Check the link and make sure its host allows CORS.');source.src=url});
 function addLayer(text='New text'){const l=defaults();l.text=text;layers.push(l);selectedId=l.id;syncControls();say('Text layer added. Edit its settings or drag it on the image.')}
 $('addLayer').addEventListener('click',()=>addLayer());
@@ -95,7 +101,7 @@ canvas.addEventListener('pointerdown',e=>{if(!img||!layers.length)return;const p
 canvas.addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pointerId)return;const l=selected();if(!l)return;const p=point(e);l.x=p.x;l.y=p.y;render()});
 function stop(){if(!dragging)return;dragging=false;canvas.classList.remove('dragging');if(pointerId!==null&&canvas.hasPointerCapture(pointerId))canvas.releasePointerCapture(pointerId);pointerId=null}
 canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
-$('save').addEventListener('click',async()=>{if(!img)return;try{render();blob=await MDTools.canvasBlob(canvas,$('format').value,.94);const ext=$('format').value==='image/jpeg'?'jpg':$('format').value.split('/')[1];const original=$('file').files[0]?.name||'image';MDTools.download(blob,original.replace(/\.[^.]+$/,'')+'-edited.'+ext);say('Edited image downloaded with all text layers.')}catch(e){say('Export failed. For URL images, use a CORS-enabled image link or upload the file from your PC.')}});
+$('save').addEventListener('click',async()=>{if(!img)return;try{render();blob=await MDTools.canvasBlob(canvas,$('format').value,.94);const ext=$('format').value==='image/jpeg'?'jpg':$('format').value.split('/')[1];const original=sourceFileName||'image';MDTools.download(blob,original.replace(/\.[^.]+$/,'')+'-edited.'+ext);say('Edited image downloaded with all text layers.')}catch(e){say('Export failed. For URL images, use a CORS-enabled image link or upload the file from your PC.')}});
 addLayer('© MasoomDev');
 })();</script>
 </body></html>
