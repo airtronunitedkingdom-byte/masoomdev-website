@@ -11,7 +11,7 @@
 .wm-preview{background:repeating-conic-gradient(#e7e7e7 0% 25%,#fff 0% 50%) 50%/20px 20px;border-radius:14px;padding:12px;min-height:260px;display:grid;place-items:center;overflow:auto}
 #canvas{display:block;max-width:100%;height:auto;max-height:72vh;touch-action:none;cursor:grab}
 #canvas.dragging{cursor:grabbing}
-.wm-controls{display:grid;gap:12px}.wm-controls .field{display:grid;gap:6px}
+.wm-controls{display:grid;gap:12px}.wm-controls .field{display:grid;gap:6px}.wm-text-settings{border:1px solid #8885;border-radius:10px;padding:12px;display:grid;gap:10px;min-width:0}.wm-text-settings legend{font-weight:700;padding:0 6px}
 .wm-controls input[type=range]{width:100%}
 .wm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wm-row input[type=url]{flex:1;min-width:180px}
@@ -40,11 +40,18 @@
 <label class="field">Watermark text<input id="text" type="text" maxlength="120" value="© MasoomDev" placeholder="Enter watermark text"></label>
 <label class="field">Additional text (optional)<input id="extraText" type="text" maxlength="120" value="" placeholder="Add another text to your image"></label>
 <p class="wm-muted">The additional text appears separately near the center. Drag near either text on the preview to move it.</p>
+<fieldset class="wm-text-settings"><legend>Watermark styling</legend>
 <label class="field">Font style<select id="font"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System</option></select></label>
 <label class="field">Font weight<select id="weight"><option value="bold">Bold</option><option value="normal">Regular</option><option value="italic">Italic</option><option value="bold italic">Bold italic</option></select></label>
 <label class="field">Font size <output id="sizeOut">5%</output><input id="size" type="range" min="2" max="14" value="5"></label>
 <label class="field">Transparency <output id="opacityOut">70%</output><input id="opacity" type="range" min="5" max="100" value="70"></label>
-<label class="field">Text color<input id="color" type="color" value="#ffffff"></label>
+<label class="field">Text color<input id="color" type="color" value="#ffffff"></label></fieldset>
+<fieldset class="wm-text-settings"><legend>Additional text styling</legend>
+<label class="field">Font style<select id="extraFont"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="'Times New Roman', serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="'Courier New', monospace">Courier New</option><option value="system-ui, sans-serif">System</option></select></label>
+<label class="field">Font weight<select id="extraWeight"><option value="bold">Bold</option><option value="normal" selected>Regular</option><option value="italic">Italic</option><option value="bold italic">Bold italic</option></select></label>
+<label class="field">Font size <output id="extraSizeOut">5%</output><input id="extraSize" type="range" min="2" max="14" value="5"></label>
+<label class="field">Transparency <output id="extraOpacityOut">100%</output><input id="extraOpacity" type="range" min="5" max="100" value="100"></label>
+<label class="field">Text color<input id="extraColor" type="color" value="#ffffff"></label></fieldset>
 <label class="field">Export format<select id="format"><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
 <div class="wm-row"><button id="reset" type="button" class="wm-button" disabled>Reset position</button><button id="save" type="button" disabled>Download watermarked image</button></div>
 <p class="wm-status" id="status" role="status" aria-live="polite">Select an image to begin.</p>
@@ -62,11 +69,12 @@ let img=null,blob=null,pos={x:.78,y:.9},extraPos={x:.5,y:.5},dragging=false,drag
 const status=$('status');
 function say(s){status.textContent=s}
 function loadSource(source){img=source;canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;if(canvas.width*canvas.height>40000000){img=null;throw Error('Maximum image size is 40 megapixels.')}canvas.hidden=false;$('empty').hidden=true;$('save').disabled=false;$('reset').disabled=false;render();say('Image loaded: '+canvas.width+' × '+canvas.height+'. Live preview is ready.')}
-function render(){if(!img)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.drawImage(img,0,0,w,h);const text=$('text').value,extra=$('extraText').value;const size=Math.max(10,Math.round(w*Number($('size').value)/100));ctx.save();ctx.font=$('weight').value+' '+size+'px '+$('font').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Number($('opacity').value)/100;ctx.fillStyle=$('color').value;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,size/9);if(text)ctx.fillText(text,pos.x*w,pos.y*h,Math.max(20,w-24));if(extra)ctx.fillText(extra,extraPos.x*w,extraPos.y*h,Math.max(20,w-24));ctx.restore();$('sizeOut').textContent=$('size').value+'%';$('opacityOut').textContent=$('opacity').value+'%';}
+function drawText(text,prefix,position){if(!text)return;const size=Math.max(10,Math.round(canvas.width*Number($(prefix+'size').value)/100));ctx.save();ctx.font=$(prefix+'weight').value+' '+size+'px '+$(prefix+'font').value;ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=Number($(prefix+'opacity').value)/100;ctx.fillStyle=$(prefix+'color').value;ctx.shadowColor='rgba(0,0,0,.65)';ctx.shadowBlur=Math.max(2,size/9);ctx.fillText(text,position.x*canvas.width,position.y*canvas.height,Math.max(20,canvas.width-24));ctx.restore();$(prefix+'sizeOut').textContent=$(prefix+'size').value+'%';$(prefix+'opacityOut').textContent=$(prefix+'opacity').value+'%'}
+function render(){if(!img)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);if($('format').value==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}ctx.drawImage(img,0,0,w,h);drawText($('text').value,'',pos);drawText($('extraText').value,'extra',extraPos);}
 function loadFile(file){if(!file)return;const allowed=['image/jpeg','image/png','image/webp','image/gif'];if(!allowed.includes(file.type)){say('Please choose a JPG, PNG, WebP or GIF image.');return}const reader=new FileReader();reader.onload=()=>{const source=new Image();source.onload=()=>{try{loadSource(source)}catch(e){say(e.message)}};source.onerror=()=>say('Could not read this image.');source.src=reader.result};reader.onerror=()=>say('Could not read the selected file.');reader.readAsDataURL(file)}
 $('file').addEventListener('change',e=>loadFile(e.target.files[0]));
 $('loadUrl').addEventListener('click',()=>{const url=$('imageUrl').value.trim();if(!url){say('Enter an image URL first.');return}try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw Error();}catch(e){say('Enter a valid http or https image URL.');return}const source=new Image();source.crossOrigin='anonymous';source.onload=()=>{try{loadSource(source);say('Image loaded from URL. If export is blocked, the image host may not permit CORS.')}catch(e){say(e.message)}};source.onerror=()=>say('Could not load this URL. Check the link and make sure its host allows CORS.');source.src=url});
-['text','extraText','font','weight','size','opacity','color','format'].forEach(id=>$(id).addEventListener('input',()=>{render();blob=null}));
+['text','extraText','font','weight','size','opacity','color','extraFont','extraWeight','extraSize','extraOpacity','extraColor','format'].forEach(id=>$(id).addEventListener('input',()=>{render();blob=null}));
 $('reset').addEventListener('click',()=>{pos={x:.78,y:.9};extraPos={x:.5,y:.5};render();say('Text positions reset.')});
 function point(e){const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}
 canvas.addEventListener('pointerdown',e=>{if(!img)return;const p=point(e),extra=$('extraText').value;const nearExtra=extra&&Math.hypot((p.x-extraPos.x)*canvas.width,(p.y-extraPos.y)*canvas.height)<Math.max(48,canvas.width*.12);dragTarget=nearExtra?'extra':'watermark';if(dragTarget==='extra')extraPos=p;else pos=p;dragging=true;pointerId=e.pointerId;canvas.classList.add('dragging');canvas.setPointerCapture(pointerId);render();e.preventDefault()});
