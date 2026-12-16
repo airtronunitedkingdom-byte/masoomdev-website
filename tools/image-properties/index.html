@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Inspect image EXIF, IPTC and XMP metadata. Remove hidden properties or rewrite common author and date fields privately in your browser.">
+<title>Image Properties Remover & Rewriter | MasoomDev</title>
+<link rel="canonical" href="https://masoomdev.online/tools/image-properties/">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/assets/tool-shared.css"><link rel="stylesheet" href="/assets/rebuild.css?v=2">
+<style>
+.ip-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,.85fr);gap:20px;align-items:start}.ip-panel{background:var(--md-surface,#fff);border:1px solid var(--md-border,#ddd);border-radius:14px;padding:18px;min-width:0}.ip-drop{border:2px dashed #9884ce;border-radius:13px;padding:30px 14px;text-align:center;background:#8b5cf60a;cursor:pointer}.ip-drop.active{background:#8b5cf622;border-color:#6242c4}.ip-drop input{display:none}.ip-preview{display:block;max-width:100%;max-height:300px;object-fit:contain;margin:14px auto 0;border-radius:9px}.ip-muted{opacity:.75;font-size:.9rem;line-height:1.55}.ip-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.ip-actions button{min-height:42px}.ip-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ip-fields label{display:grid;gap:5px;font-size:.9rem}.ip-fields input,.ip-fields textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--md-border,#ccc);border-radius:8px;background:var(--md-bg,#fff);color:inherit}.ip-fields textarea{min-height:70px;resize:vertical}.ip-fields .wide{grid-column:1/-1}.ip-table-wrap{overflow:auto}.ip-table{width:100%;border-collapse:collapse;font-size:.9rem}.ip-table td,.ip-table th{padding:9px 8px;border-bottom:1px solid var(--md-border,#ddd);text-align:left;vertical-align:top;overflow-wrap:anywhere}.ip-table th{width:35%;font-weight:650}.ip-empty{padding:20px;text-align:center;opacity:.7}.ip-section-title{margin:18px 0 7px;font-size:1rem}.ip-check{display:flex;align-items:flex-start;gap:9px;margin:12px 0;font-size:.9rem}.ip-check input{margin-top:4px}.ip-status{min-height:1.5em;font-size:.9rem}.ip-warning{padding:12px;border-left:3px solid #d49a32;background:#d49a3212;border-radius:7px;font-size:.88rem;line-height:1.5}.ip-meta-group{margin-top:10px}.ip-meta-group summary{cursor:pointer;font-weight:700;padding:9px 0}.ip-hidden{display:none!important}
+@media(max-width:760px){.ip-wrap{grid-template-columns:1fr}.ip-fields{grid-template-columns:1fr}.ip-fields .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<script src="/assets/rebuild.js?v=2"></script>
+<header><a href="/tools/image-tools/">← Image Tools</a></header>
+<main>
+<h1>Image Properties Remover / Rewriter</h1>
+<p>Inspect hidden image information such as author, capture date, camera model, GPS location and editing software. Remove metadata or rewrite common ownership details.</p>
+<section class="ip-wrap">
+<div class="ip-panel">
+<h2>1. Choose an image</h2>
+<label class="ip-drop" id="dropZone" for="imageFile">
+<strong>Drop an image here or click to browse</strong>
+<p class="ip-muted">JPG, PNG, WebP, TIFF, HEIC and other formats supported by your browser/metadata reader.</p>
+<input id="imageFile" type="file" accept="image/*">
+</label>
+<div id="fileSummary" class="ip-muted" aria-live="polite">No image selected yet.</div>
+<img id="preview" class="ip-preview ip-hidden" alt="Selected image preview">
+<div class="ip-actions"><button id="scanBtn" type="button" disabled>Detect image properties</button></div>
+<p class="ip-status" id="status" role="status" aria-live="polite">Select an image to inspect its properties.</p>
+<div class="ip-warning">Metadata can be missing, inaccurate or edited. An author name or timestamp found here is a claim stored in the file, not proof of who actually created the image or when it was taken.</div>
+</div>
+<div class="ip-panel">
+<h2>2. Detected properties</h2>
+<div id="metadata"><div class="ip-empty">Choose an image, then run detection to view its metadata.</div></div>
+<div class="ip-actions"><button id="copyBtn" type="button" disabled>Copy report</button><button id="jsonBtn" type="button" disabled>Download JSON report</button></div>
+</div>
+</section>
+<section class="ip-panel" style="margin-top:20px">
+<h2>3. Remove or rewrite metadata</h2>
+<p class="ip-muted">Choose what you want to do with a copy. Your original file is never changed.</p>
+<h3 class="ip-section-title">Remove metadata</h3>
+<label class="ip-check"><input type="checkbox" id="removeGps" checked> <span>Remove GPS/location data (recommended)</span></label>
+<div class="ip-actions"><button id="removeBtn" type="button" disabled>Remove all metadata & download clean image</button></div>
+<p class="ip-muted">Removal re-encodes the image in your browser. This strips embedded metadata, but can change compression/quality; animated GIFs may be flattened to a still image.</p>
+<hr>
+<h3 class="ip-section-title">Rewrite common metadata (JPEG only)</h3>
+<div class="ip-fields">
+<label>Creator / Artist<input id="author" maxlength="200" placeholder="Your name or studio"></label>
+<label>Copyright<input id="copyright" maxlength="200" placeholder="© 2026 Your Name"></label>
+<label class="wide">Image description<textarea id="description" maxlength="1000" placeholder="Describe this image"></textarea></label>
+<label>Capture date<input id="dateOriginal" type="datetime-local"></label>
+<label>Software / editor<input id="software" maxlength="200" placeholder="Software name"></label>
+</div>
+<label class="ip-check"><input type="checkbox" id="stripGps" checked> <span>Remove GPS coordinates while rewriting</span></label>
+<div class="ip-actions"><button id="rewriteBtn" type="button" disabled>Rewrite metadata & download JPEG</button></div>
+<p class="ip-muted">JPEG rewriting updates common EXIF fields. Existing metadata not explicitly changed may remain; use “Remove all metadata” if you want a clean copy. PNG/WebP metadata writing is not supported by this editor yet.</p>
+</section>
+<section class="ip-panel" style="margin-top:20px">
+<h2>What can it detect?</h2>
+<p><strong>EXIF:</strong> camera make/model, lens, exposure, aperture, ISO, orientation, timestamps, artist and copyright.</p>
+<p><strong>IPTC / XMP:</strong> creator, title, description, keywords, rights and editing history when present.</p>
+<p><strong>GPS:</strong> coordinates and related location fields when embedded.</p>
+<p><strong>File information:</strong> file name, size, MIME type, dimensions and format.</p>
+<p class="ip-muted">All image inspection and editing happens locally in your browser. Metadata libraries are loaded from public CDNs; the image itself is not uploaded to MasoomDev.</p>
+</section>
+</main>
+<footer>MasoomDev • Private browser-based image metadata tool</footer>
+<script src="/assets/md-desktop-mobile-nav.js" defer></script><script src="/assets/md2-foundation.js" defer></script><script src="/assets/md2-buddy.js?v=2" defer></script><script src="/assets/local-account.js" defer></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+let file=null,report=null,previewUrl=null,metadataText='';
+function say(s){$('status').textContent=s}
+function loadScript(src,globalName){return new Promise((resolve,reject)=>{if(window[globalName])return resolve();const s=document.createElement('script');s.src=src;s.onload=()=>window[globalName]?resolve():reject(Error(globalName+' did not load'));s.onerror=()=>reject(Error('Could not load metadata library'));document.head.append(s)})}
+function formatValue(v){if(v===null||v===undefined||v==='')return '—';if(Array.isArray(v))return v.map(formatValue).join(', ');if(typeof v==='object'){if('description'in v&&v.description!=null)return formatValue(v.description);if('value'in v)return formatValue(v.value);try{return JSON.stringify(v)}catch(e){return String(v)}}return String(v)}
+function rowsFor(obj){if(!obj||typeof obj!=='object')return [];return Object.entries(obj).filter(([k,v])=>!['MakerNote','UserComment'].includes(k)&&v!==undefined&&v!==null).map(([k,v])=>({key:k,value:formatValue(v)})).filter(x=>x.value!=='—'&&x.value!=='')}
+function showReport(data){const host=$('metadata');host.replaceChildren();const groups=Object.entries(data).filter(([k,v])=>k!=='thumbnail'&&v&&typeof v==='object');if(!groups.length){host.innerHTML='<div class="ip-empty">No readable embedded metadata found in this image.</div>';return}
+let total=0;groups.forEach(([group,obj])=>{const rows=rowsFor(obj);if(!rows.length)return;total+=rows.length;const details=document.createElement('details');details.className='ip-meta-group';details.open=true;const summary=document.createElement('summary');summary.textContent=group.toUpperCase()+' ('+rows.length+')';details.append(summary);const wrap=document.createElement('div');wrap.className='ip-table-wrap';const table=document.createElement('table');table.className='ip-table';rows.forEach(row=>{const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=row.key;td.textContent=row.value;tr.append(th,td);table.append(tr)});wrap.append(table);details.append(wrap);host.append(details)});if(!total)host.innerHTML='<div class="ip-empty">No readable embedded metadata found in this image.</div>'}
+async function scan(){if(!file)return;say('Reading image metadata…');$('scanBtn').disabled=true;try{await loadScript('https://cdn.jsdelivr.net/npm/exifreader@4.25.0/dist/exif-reader.js','ExifReader');const tags=await ExifReader.load(file,{expanded:true});const fileInfo={FileName:file.name,FileSize:(file.size/1024).toFixed(1)+' KB',MIMEType:file.type||'Unknown',LastModified:new Date(file.lastModified).toLocaleString()};report={File:fileInfo,...tags};metadataText=JSON.stringify(report,(k,v)=>typeof v==='bigint'?v.toString():v,2);showReport(report);$('copyBtn').disabled=false;$('jsonBtn').disabled=false;say('Scan complete. '+Object.keys(tags).length+' metadata sections checked.');}catch(e){say('Could not read metadata: '+e.message);$('metadata').textContent='Metadata scan failed. Try a JPG, PNG or WebP image.'}finally{$('scanBtn').disabled=false}}
+function setFile(f){if(!f)return;if(!f.type.startsWith('image/')){say('Please choose a valid image file.');return}file=f;report=null;metadataText='';$('fileSummary').textContent=f.name+' • '+(f.size/1024).toFixed(1)+' KB • '+(f.type||'image');if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(f);$('preview').src=previewUrl;$('preview').classList.remove('ip-hidden');$('scanBtn').disabled=false;$('removeBtn').disabled=false;$('rewriteBtn').disabled=false;$('copyBtn').disabled=true;$('jsonBtn').disabled=true;$('metadata').innerHTML='<div class="ip-empty">Ready to inspect. Click “Detect image properties”.</div>';say('Image selected.')}
+$('imageFile').addEventListener('change',e=>setFile(e.target.files[0]));
+const dz=$('dropZone');['dragenter','dragover'].forEach(type=>dz.addEventListener(type,e=>{e.preventDefault();dz.classList.add('active')}));['dragleave','drop'].forEach(type=>dz.addEventListener(type,e=>{e.preventDefault();dz.classList.remove('active')}));dz.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+$('scanBtn').addEventListener('click',scan);
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(metadataText);say('Metadata report copied.')}catch(e){say('Clipboard unavailable. Use Download JSON report instead.')}});
+$('jsonBtn').addEventListener('click',()=>{const b=new Blob([metadataText],{type:'application/json'});download(b,baseName()+'-metadata.json')});
+function baseName(){return (file?.name||'image').replace(/\.[^.]+$/,'')}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+async function decodeImage(){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);resolve(im)};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error('This browser cannot decode this image for clean export.'))};im.src=u})}
+$('removeBtn').addEventListener('click',async()=>{if(!file)return;const btn=$('removeBtn');btn.disabled=true;say('Creating a clean copy…');try{const im=await decodeImage(),canvas=document.createElement('canvas');canvas.width=im.naturalWidth;canvas.height=im.naturalHeight;const ctx=canvas.getContext('2d');if(file.type==='image/jpeg'){ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height)}ctx.drawImage(im,0,0);const type=['image/jpeg','image/png','image/webp'].includes(file.type)?file.type:'image/png';const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image export failed')),type,type==='image/jpeg'?.94:undefined));download(blob,baseName()+'-metadata-removed.'+({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type]));say('Clean copy downloaded. Embedded metadata has been removed by re-encoding.')}catch(e){say('Could not remove metadata: '+e.message)}finally{btn.disabled=false}});
+$('rewriteBtn').addEventListener('click',async()=>{if(!file)return;if(file.type!=='image/jpeg'){say('Metadata rewriting is currently available for JPEG files only. Use metadata removal for other formats.');return}const btn=$('rewriteBtn');btn.disabled=true;say('Rewriting JPEG metadata…');try{await loadScript('https://cdn.jsdelivr.net/npm/piexifjs@1.0.6/piexif.js','piexif');const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Could not read file'));r.readAsDataURL(file)});const exif=piexif.load(dataUrl);const zeroth=exif['0th'],exifIfd=exif['Exif'];const author=$('author').value.trim(),copy=$('copyright').value.trim(),desc=$('description').value.trim(),software=$('software').value.trim(),date=$('dateOriginal').value; if(author)zeroth[piexif.ImageIFD.Artist]=author;if(copy)zeroth[piexif.ImageIFD.Copyright]=copy;if(desc)zeroth[piexif.ImageIFD.ImageDescription]=desc;if(software)zeroth[piexif.ImageIFD.Software]=software;if(date){const d=new Date(date);if(!isNaN(d)){const stamp=d.getFullYear()+':'+String(d.getMonth()+1).padStart(2,'0')+':'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':00';zeroth[piexif.ImageIFD.DateTime]=stamp;exifIfd[piexif.ExifIFD.DateTimeOriginal]=stamp;exifIfd[piexif.ExifIFD.DateTimeDigitized]=stamp}}if($('stripGps').checked)exif['GPS']={};const bytes=piexif.dump(exif),out=piexif.insert(bytes,dataUrl);const blob=await (await fetch(out)).blob();download(blob,baseName()+'-metadata-rewritten.jpg');say('Updated JPEG downloaded. Review it with a fresh metadata scan.')}catch(e){say('Rewrite failed: '+e.message)}finally{btn.disabled=false}});
+})();
+</script>
+</body></html>
