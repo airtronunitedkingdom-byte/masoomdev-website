@@ -7,7 +7,10 @@
 <link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/assets/tool-shared.css">
 <link rel="canonical" href="https://masoomdev.online/tools/watermark-maker/"><link rel="stylesheet" href="/assets/rebuild.css?v=2">
 <style>
-.wm-grid{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.35fr);gap:18px;align-items:start}\n.wm-grid>div:first-child{grid-column:2;grid-row:1}\n.wm-grid>.wm-controls{grid-column:1;grid-row:1;max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}\n@media(max-width:760px){.wm-grid>div:first-child,.wm-grid>.wm-controls{grid-column:1;grid-row:auto}.wm-grid>.wm-controls{max-height:none;overflow:visible}}
+.wm-grid{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.wm-grid>div:first-child{grid-column:2;grid-row:1}
+.wm-grid>.wm-controls{grid-column:1;grid-row:1;max-height:calc(100vh - 150px);overflow:auto;padding-right:4px}
+@media(max-width:760px){.wm-grid>div:first-child,.wm-grid>.wm-controls{grid-column:1;grid-row:auto}.wm-grid>.wm-controls{max-height:none;overflow:visible}}
 .wm-preview{background:repeating-conic-gradient(#e7e7e7 0% 25%,#fff 0% 50%) 50%/20px 20px;border-radius:14px;padding:12px;min-height:260px;display:grid;place-items:center;overflow:auto}
 #canvas{display:block;max-width:100%;height:auto;max-height:72vh;touch-action:none;cursor:grab}
 #canvas.dragging{cursor:grabbing}
@@ -17,7 +20,10 @@
 .wm-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wm-row input[type=url]{flex:1;min-width:180px}
 .wm-muted{font-size:.9rem;opacity:.78}.wm-status{min-height:1.4em}
-.wm-button{cursor:pointer}.wm-preview-empty{padding:38px 12px;text-align:center;opacity:.7}\n#previewWrap{position:relative;transition:outline-color .15s,background-color .15s}\n#previewWrap.drop-active{outline:3px dashed #168be1;outline-offset:-7px;background-color:#168be11a}\n#previewWrap.drop-active::after{content:'Drop image to open';position:absolute;inset:12px;display:grid;place-items:center;background:#14213dcc;color:#fff;font-size:clamp(1.2rem,3vw,2rem);font-weight:700;border-radius:10px;pointer-events:none}
+.wm-button{cursor:pointer}.wm-preview-empty{padding:38px 12px;text-align:center;opacity:.7}
+#previewWrap{position:relative;transition:outline-color .15s,background-color .15s}
+#previewWrap.drop-active{outline:3px dashed #168be1;outline-offset:-7px;background-color:#168be11a}
+#previewWrap.drop-active::after{content:'Drop image to open';position:absolute;inset:12px;display:grid;place-items:center;background:#14213dcc;color:#fff;font-size:clamp(1.2rem,3vw,2rem);font-weight:700;border-radius:10px;pointer-events:none}
 @media(max-width:760px){.wm-grid{grid-template-columns:1fr}.wm-preview{min-height:220px}}
 </style>
 </head>
